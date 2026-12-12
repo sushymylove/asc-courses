@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IITB Course Grades</title>
+<style>
+:root{--bg:#f3f4f8;--fg:#1c1c24;--mut:#6b6b7a;--card:#fff;--in:#f1f2f6;--line:#dcdde5;--ac:#3b5bdb;--hl:#e8edff}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1117;--fg:#ececf2;--mut:#9396a8;--card:#171a23;--in:#20242f;--line:#2b2f3c;--ac:#8fa8ff;--hl:#222a4a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:18px}a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}.mut{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.g{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:12px}.g2{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1fr;gap:12px}
+@media(max-width:800px){.g,.g2{grid-template-columns:1fr 1fr}}
+label.l{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:5px}
+input[type=text],input[type=number],select,summary{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--in);color:var(--fg);font:inherit}
+details.ms{position:relative}summary{cursor:pointer;list-style:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}summary::-webkit-details-marker{display:none}
+.opts{position:absolute;z-index:5;left:0;min-width:100%;max-height:260px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;margin-top:4px;padding:6px;box-shadow:0 6px 20px #0004}
+.opts label{display:flex;gap:6px;padding:4px 6px;white-space:nowrap;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{padding:4px 12px;border:1px solid var(--line);border-radius:16px;background:var(--in);color:var(--fg);cursor:pointer;font-size:13px}.chip.on{background:var(--hl);border-color:var(--ac);color:var(--ac)}
+.stats{display:flex;flex-wrap:wrap;gap:36px}.stats b{display:block;font-size:26px}.stats span{font-size:12px;text-transform:uppercase;color:var(--mut)}
+.t{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:8px}table{width:100%;border-collapse:collapse}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);position:sticky;top:0;background:var(--card);z-index:1}
+td.n,th.n{text-align:right;white-space:nowrap}tr.m{cursor:pointer}tr.m:hover{background:var(--hl)}
+.pill{display:inline-block;background:var(--in);border:1px solid var(--line);border-radius:12px;padding:2px 10px;font-size:12px;margin:0 4px 4px 0}
+.bar{display:flex;height:14px;min-width:140px;border-radius:3px;overflow:hidden;background:var(--line)}.bar i{display:block;height:100%}.sb{display:inline-block;width:60px;height:6px;background:var(--line);border-radius:3px;margin-left:8px;vertical-align:middle}.sb i{display:block;height:100%;background:var(--ac);border-radius:3px}
+.lg{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;margin:8px 0}.lg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:10px}.dg b{display:block;font-weight:600}
+.oc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.oh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:10px}.oh .who{flex:1;min-width:160px}
+.bar2{display:flex;height:42px;border-radius:8px;overflow:hidden;background:var(--line)}.bar2 i{display:flex;align-items:center;justify-content:center;height:100%;font:600 13px system-ui;font-style:normal;color:#1a1d24;overflow:hidden;border-right:2px solid var(--card)}.bar2 i:last-child{border-right:0}
+.lg2{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px}.lg2 b{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}.lg2 strong{margin-right:4px}
+button{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--in);color:var(--fg);font:inherit;cursor:pointer}.hide{display:none}
+</style></head><body><main>
+<div id="err" class="card hide"></div>
+<div id="home" class="hide">
+<h1>IITB Course Grades</h1>
+<div class="mut">Autumn and Spring, 2022–23 to 2025–26. Grades for Autumn 2026–27 are not out yet, and Spring 2026–27 will be added once ASC publishes the list.</div>
+<div class="card"><div class="g">
+<div><label class="l">Search</label><input type="text" id="q" placeholder="Course code, name or instructor"></div>
+<div id="f-sem"></div><div id="f-dept"></div><div id="f-slot"></div><div id="f-tag"></div></div>
+<div class="mut" style="margin-top:8px">Click a filter to open it. Leave it on “All” to include everything, or tick specific options. A course matching any ticked option is shown.</div></div>
+<div class="card"><div class="g2">
+<div><label class="l">Grades counted toward “Selected %”</label><div class="chips" id="chips"></div><div class="mut" style="margin-top:8px">Summed across every historical offering of each course.</div></div>
+<div><label class="l">Sort by</label><select id="sort"><option value="sp">Selected % (high → low)</option><option value="spl">Selected % (low → high)</option><option value="code">Course code</option><option value="mean">Mean grade</option><option value="hist">Historical enrollment</option><option value="times">Times offered</option></select></div>
+<div><label class="l">Min. historical enrollment</label><input type="number" id="emin" min="0" value="0"></div>
+<div><label class="l">Max. historical enrollment</label><input type="number" id="emax" min="0" value="0"><div class="mut">0 = no upper limit</div></div>
+<div><label class="l">Min. times offered before</label><input type="number" id="tmin" min="0" value="0"></div></div></div>
+<div class="card"><div class="stats" id="stats"></div></div>
+<div class="card"><h2>Courses</h2><div class="t"><table><thead><tr><th>Code</th><th>Name</th><th>Department</th><th>Slot</th><th>Instructor</th><th>Tag</th><th class="n">Times offered</th><th class="n">Selected %</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p><button id="more" class="hide">Show more</button></p></div>
+</div>
+<div id="view" class="hide"></div>
+</main>
+<script src="data/offerings.js"></script>
+<script>
+const G=['AA','AB','AP','AU','BB','BC','CC','CD','DD','FF','FR','PP','NP','DX','NA','NU','II']; // chip order
+const O=['AA','AB','BB','BC','CC','CD','DD','FR','AP','FF','AU','II','PP','NP','DX','NU','NA']; // data order
+const PT=[10,9,8,7,6,5,4,0],SN=['','Autumn','Spring'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const yl=y=>y+'–'+String(y+1).slice(2);
+const col=k=>`hsl(${130-k*18} 60% 62%)`;
+const f1=x=>x==null?'–':x.toFixed(2);
+let D,C,byKey,IO,DET,shown=50,res=[];
+const S={sem:new Set(),dept:new Set(),slot:new Set(),tag:new Set()},GS=new Set(['AA']);
+
+function st(g){
+  if(!g)return null;let n=0,s=0;for(let k=0;k<8;k++){n+=g[k];s+=g[k]*PT[k]}
+  if(!n)return null;const m=s/n;let v=0;for(let k=0;k<8;k++)v+=g[k]*(PT[k]-m)**2;
+  const at=i=>{let a=0;for(let k=7;k>=0;k--){a+=g[k];if(i<a)return PT[k]}};
+  const h=(n-1)/2;return{n,mean:m,sd:Math.sqrt(v/n),med:(at(Math.floor(h))+at(Math.ceil(h)))/2};
+}
+const add=(a,g)=>{for(let k=0;k<17;k++)a[k]+=g[k]};
+const sum=g=>g.reduce((a,b)=>a+b,0);
+const term=o=>`${SN[o.sem]} ${yl(o.year)}`;
+const ilinks=(o,all)=>o.ins.filter(x=>all||!(x&1)).map(x=>`<a href="#i/${x>>1}">${esc(D.instr[x>>1])}</a>${x&1?' <span class=mut>(assisting)</span>':''}`).join(', ');
+function gblock(g){
+  const T=g?sum(g):0;if(!T)return'';
+  const seg=O.map((x,k)=>({x,k,v:g[k]})).filter(z=>z.v);
+  const c=z=>z.k<8?col(z.k):`hsl(215 10% ${72-(z.k-8)*3}%)`;
+  return`<div class=bar2>${seg.map(z=>`<i style="width:${100*z.v/T}%;background:${c(z)}" title="${z.x}: ${z.v}">${100*z.v/T>=4?z.x:''}</i>`).join('')}</div><div class=lg2>${seg.map(z=>`<span><b style="background:${c(z)}"></b><strong>${z.x}</strong> ${z.v} (${(100*z.v/T).toFixed(1)}%)</span>`).join('')}</div>`;
+}
+const statline=s=>s?`n=${s.n} · mean ${f1(s.mean)} · median ${f1(s.med)} · σ ${f1(s.sd)}`:'';
+function ocard(o,wc){
+  const s=st(o.g),who=`${wc?`<a href="#c/${o.c.key}"><b>${esc(o.c.code)}</b></a> ${esc(o.c.name)} · `:''}${ilinks(o,1)}`;
+  return`<div class=oc><div class=oh><b>${term(o)}</b><span class=mut>Slot ${esc(o.slot)||'–'}</span><span class=who>${who}</span><span class=mut>${o.pending?'':statline(s)}${o.inc?' <span title="Grade counts may be incomplete">*</span>':''}</span></div>${o.pending?'<div class=mut>Grades are not out yet</div>':o.g&&sum(o.g)?gblock(o.g):'<div class=mut>No grade data</div>'}</div>`;
+}
+function offTable(offs,wc){
+  const a=new Array(17).fill(0);for(const o of offs)if(o.g)add(a,o.g);const s=st(a);
+  return`<div class=card><b>All offerings combined</b>${s?`<div class=mut>${statline(s)}</div>`:''}${sum(a)?gblock(a):'<div class=mut>No grade data</div>'}</div><h2>Offered ${offs.filter(o=>o.g).length} time(s) previously</h2>${offs.map(o=>ocard(o,wc)).join('')}`;
+}
+const loadDet=()=>DET?Promise.resolve(DET):new Promise((ok,no)=>{const s=document.createElement('script');s.src='data/details.js';s.onload=()=>ok(DET=window.DETAILS);s.onerror=no;document.head.appendChild(s)});
+const detHtml=(d,desc)=>d?`<div class=mut>${d[0]??'–'} credits · Lecture ${esc(d[1]||'–')} · Tutorial ${esc(d[2]||'–')} · Practical ${esc(d[3]||'–')}</div>${desc?`<p style="white-space:pre-line"><b>Description:</b> ${esc(d[5])}</p>`:''}${d[4]?`<div class=mut>Text and references: ${esc(d[4])}</div>`:''}`:'<span class=mut>No course details available.</span>';
+
+async function course(c){
+  const base=c.key.replace(/-M$/,''),other=c.key.endsWith('-M')?byKey.get(base):byKey.get(c.key+'-M');
+  $('#view').innerHTML=`<p><a href="#">← All courses</a></p><h1>${esc(c.code)}: ${esc(c.name)}</h1>
+  <div><span class=pill>${esc(c.dept)}</span><span class=pill>${esc(c.type)}</span>${c.tag?`<span class=pill>${esc(c.tag)}</span>`:''}${other?`<a href="#c/${other.key}" class=pill>See ${esc(other.code)}</a>`:''}</div>
+  <div id=det class=card><span class=mut>Loading course details…</span></div>${offTable(c.offs)}`;
+  let d;try{d=(await loadDet())[base]}catch{}const el=$('#det');if(el)el.innerHTML=detHtml(d,1);
+}
+function instructor(i){
+  const offs=IO[i].slice().sort((a,b)=>a.c.code.localeCompare(b.c.code)||(b.year*2+b.sem)-(a.year*2+a.sem));
+  $('#view').innerHTML=`<p><a href="#">← All courses</a></p><h1>${esc(D.instr[i])}</h1><div class=mut>${new Set(offs.map(o=>o.c.key)).size} courses, ${offs.length} offerings</div>${offTable(offs,1)}`;
+}
+
+function list(){
+  const q=$('#q').value.toLowerCase().trim(),emin=+$('#emin').value||0,emax=+$('#emax').value||1e9,tmin=+$('#tmin').value||0;
+  const gi=[...GS].map(x=>O.indexOf(x)),out=[];
+  for(const c of C){
+    const offs=S.sem.size?c.offs.filter(o=>S.sem.has(String(o.sem))):c.offs;
+    if(!offs.length||(S.dept.size&&!S.dept.has(c.dept))||(S.tag.size&&!S.tag.has(c.tag||'(none)'))||(q&&!c.hay.includes(q)))continue;
+    if(S.slot.size&&!offs[0].slot.split('/').some(s=>S.slot.has(s)))continue;
+    const a=new Array(17).fill(0);let times=0;for(const o of offs)if(o.g){add(a,o.g);times++}
+    const hist=sum(a);
+    if(times<tmin||hist<emin||hist>emax||(emin&&!hist))continue;
+    const sp=hist?100*gi.reduce((t,k)=>t+a[k],0)/hist:null,s=st(a);
+    out.push({c,L:offs[0],times,hist,sp,mean:s&&s.mean});
+  }
+  const k=$('#sort').value,cmp={code:(a,b)=>a.c.code.localeCompare(b.c.code),spl:(a,b)=>(a.sp??1e9)-(b.sp??1e9)}[k]||((a,b)=>(b[k==='sp'?'sp':k]??-1)-(a[k==='sp'?'sp':k]??-1));
+  out.sort(cmp);res=out;shown=50;draw();
+}
+function draw(){
+  const withData=res.filter(r=>r.hist).length;
+  $('#stats').innerHTML=`<div><b>${res.length}</b><span>Courses matching</span></div><div><b>${new Set(res.map(r=>r.c.dept)).size}</b><span>Departments</span></div><div><b>${withData}</b><span>With grading data</span></div><div><b>${[...GS].join(', ')||'None'}</b><span>Selected grades</span></div>`;
+  $('#rows').innerHTML=res.slice(0,shown).map((r,i)=>`<tr class=m data-i="${i}"><td><b>${esc(r.c.code)}</b></td><td>${esc(r.c.name)}</td><td><span class=pill>${esc(r.c.dept)}</span></td><td>${esc(r.L.slot)}</td><td>${ilinks(r.L)}</td><td>${r.c.tag?`<span class=pill>${esc(r.c.tag)}</span>`:''}</td><td class=n>${r.times}×</td><td class=n><b>${r.sp==null?'–':r.sp.toFixed(1)+'%'}</b>${r.sp==null?'':`<span class=sb><i style="width:${r.sp}%"></i></span>`}</td></tr><tr class="hide"><td colspan=8></td></tr>`).join('');
+  $('#more').classList.toggle('hide',shown>=res.length);
+}
+async function expand(tr){
+  const next=tr.nextElementSibling,r=res[+tr.dataset.i];next.classList.toggle('hide');
+  if(next.firstChild.innerHTML||next.classList.contains('hide'))return;
+  const L=r.L;next.firstChild.innerHTML=`<div class=dg><div><span class=mut>Department</span><b>${esc(r.c.dept)}</b></div><div><span class=mut>Slot</span><b>${esc(L.slot)||'–'}</b></div><div><span class=mut>Current instructor(s)</span><b>${ilinks(L)}</b></div><div><span class=mut>Historical students</span><b>${r.hist}</b></div></div><div class=det>Loading…</div><h2 style="margin-top:14px">Offered ${r.c.offs.filter(o=>o.g).length} time(s) previously</h2>${r.c.offs.map(o=>ocard(o)).join('')}<p><a href="#c/${r.c.key}">Open full grade history →</a></p>`;
+  let d;try{d=(await loadDet())[r.c.key.replace(/-M$/,'')]}catch{}next.querySelector('.det').innerHTML=detHtml(d,1);
+}
+function msel(id,label,items){
+  const el=$('#f-'+id);el.innerHTML=`<label class=l>${label}</label><details class=ms><summary>All</summary><div class=opts>${items.map(([v,t])=>`<label><input type=checkbox value="${esc(v)}"> ${esc(t)}</label>`).join('')}</div></details>`;
+  el.onchange=e=>{const v=e.target.value;e.target.checked?S[id].add(v):S[id].delete(v);const a=[...S[id]];el.querySelector('summary').textContent=!a.length?'All':a.length<3?a.join(', '):a.length+' selected';list()};
+}
+function route(){
+  const [t,...r]=location.hash.slice(1).split('/'),arg=decodeURIComponent(r.join('/'));
+  const home=!(t==='c'&&byKey.has(arg))&&!(t==='i'&&D.instr[+arg]!==undefined);
+  $('#home').classList.toggle('hide',!home);$('#view').classList.toggle('hide',home);
+  if(!home)t==='c'?course(byKey.get(arg)):instructor(+arg);
+  window.scrollTo(0,0);
+}
+function init(){
+  D=window.OFFERINGS;
+  if(!D){const e=$('#err');e.classList.remove('hide');e.innerHTML='<b>Could not load the data.</b> The file <code>data/offerings.js</code> was not found. Keep the <code>data</code> folder next to <code>index.html</code>, and make sure it holds <code>offerings.js</code> and <code>details.js</code>.';return}
+  C=D.courses.map((c,i)=>({i,key:c[0],code:c[1].replace(/^([A-Za-z]+)(\d)/,'$1 $2'),name:c[2],dept:D.depts[c[3]],tag:c[4]<0?'':D.tags[c[4]],type:c[5],offs:[]}));
+  byKey=new Map(C.map(c=>[c.key,c]));IO=D.instr.map(()=>[]);const slots=new Set();
+  for(const r of D.rows){const c=C[r[0]],o={c,year:r[1],sem:r[2],slot:r[3],ins:r[4],pending:!!r[5],g:r[6],inc:!!r[7]};c.offs.push(o);for(const x of o.ins)IO[x>>1].push(o);o.slot.split('/').forEach(s=>s&&slots.add(s))}
+  for(const c of C){
+    c.offs.sort((a,b)=>(b.year*2+b.sem)-(a.year*2+a.sem));
+    c.hay=(c.code+' '+c.code.replace(/\s/g,'')+' '+c.name+' '+[...new Set(c.offs.flatMap(o=>o.ins.map(x=>D.instr[x>>1])))].join(' ')).toLowerCase();
+  }
+  const srt=a=>[...a].sort((x,y)=>x.localeCompare(y,undefined,{numeric:true})).map(x=>[x,x]);
+  msel('sem','Semester',[['1','Autumn'],['2','Spring']]);msel('dept','Department',srt(D.depts));
+  msel('slot','Slot',srt(slots));msel('tag','Tag',[['(none)','(none)'],...srt(D.tags)]);
+  $('#chips').innerHTML=G.map(x=>`<span class="chip${GS.has(x)?' on':''}">${x}</span>`).join('');
+  $('#chips').onclick=e=>{const x=e.target.textContent;if(!e.target.classList.contains('chip'))return;GS.has(x)?GS.delete(x):GS.add(x);e.target.classList.toggle('on');list()};
+  for(const id of ['q','sort','emin','emax','tmin'])$('#'+id).addEventListener('input',list);
+  $('#more').onclick=()=>{shown+=100;draw()};
+  $('#rows').onclick=e=>{const tr=e.target.closest('tr.m');if(tr&&!e.target.closest('a'))expand(tr)};
+  addEventListener('click',e=>{if(!e.target.closest('details.ms'))document.querySelectorAll('details.ms').forEach(d=>d.open=false)});
+  addEventListener('hashchange',route);list();route();
+}
+init();
+</script></body></html>
