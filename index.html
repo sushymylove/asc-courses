@@ -58,7 +58,7 @@ details.ms{position:relative}details.ms>summary{cursor:pointer;list-style:none;w
 .opts label{display:flex;gap:6px;padding:4px 6px;white-space:nowrap;cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer;font-size:13px;font-weight:600}.chip.on{background:var(--ac);border-color:var(--ac);color:var(--panel)}
 .pc{display:inline-flex;gap:8px;align-items:center;padding:5px 8px 5px 12px;border-radius:999px;font-size:13px;font-weight:600;background:var(--tls);color:var(--tl);border:1px solid transparent}.pc.core{background:var(--acs);color:var(--ac)}.pc b{cursor:pointer;opacity:.7;font-size:15px;line-height:1}.pc b:hover{opacity:1}
-.pill{display:inline-block;background:var(--in);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:600;margin:0 4px 4px 0;color:var(--mut)}.pill.new{background:var(--pn);color:var(--pnt)}.pill.same{background:var(--tls);color:var(--tl)}.pill.bad{background:var(--bads);color:var(--bad)}
+.pill{display:inline-block;background:var(--in);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:600;margin:0 4px 4px 0;color:var(--mut)}.pill.new{background:var(--pn);color:var(--pnt)}.pill.same{background:var(--tls);color:var(--tl)}.pill.bad{background:var(--bads);color:var(--bad)}.pill.pre{background:var(--acs);color:var(--ac)}
 button{padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}button:hover{background:var(--in)}button.pri{background:var(--ac);border-color:var(--ac);color:var(--panel)}button.pri:hover{opacity:.9;background:var(--ac)}
 .add{border:1.5px solid var(--ac);color:var(--ac);font-weight:800;padding:7px 14px;white-space:nowrap}.add.on{background:var(--ac);color:var(--panel)}.add.on:hover{background:var(--ac);opacity:.9}
 .ph{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center;margin-bottom:6px}.ph h2 small{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-top:2px}.ph .b{display:flex;gap:8px;flex-wrap:wrap}
@@ -89,6 +89,7 @@ html.tt *,html.tt *::before,html.tt *::after{transition:background-color .25s,co
 [data-mode=dark] .moon,[data-mode=light] .sun{display:none}
 @media(max-width:560px){.top{padding-top:68px}.tb{top:14px;right:14px}}
 .back{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font-size:13px;font-weight:600}.back:hover{background:var(--in);text-decoration:none}
+.subh{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;border-top:1px solid var(--line);background:var(--in);font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}.subh.pre{background:var(--acs);color:var(--ac)}
 .r.on{background:var(--in)}.cv{display:inline-block;font-size:11px;transition:transform .15s}.r.on .cv{transform:rotate(180deg)}
 .xp{padding:16px 18px 20px;background:var(--bg);border-top:1px solid var(--line)}
 .xt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px;font-size:13px}.xt .sp{flex:1}
@@ -122,6 +123,7 @@ html.tt *,html.tt *::before,html.tt *::after{transition:background-color .25s,co
 </main>
 <script src="data/offerings.js"></script>
 <script src="data/core.js"></script>
+<script src="data/prereg.js"></script>
 <script>
 const G=['AA','AB','AP','AU','BB','BC','CC','CD','DD','FF','FR','PP','NP','DX','NA','NU','II'];
 const O=['AA','AB','BB','BC','CC','CD','DD','FR','AP','FF','AU','II','PP','NP','DX','NU','NA'];
@@ -167,10 +169,12 @@ function combined(offs){
 const history=(offs,wc)=>`<h2 class=hh>Offered ${offs.filter(o=>o.g).length} time(s) previously</h2><div class=og>${offs.map(o=>ocard(o,wc)).join('')}</div>`;
 const offTable=(offs,wc)=>`<div class=card>${combined(offs)}</div>${history(offs,wc)}`;
 const loadDet=()=>DET?Promise.resolve(DET):detP||(detP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='data/details.js';s.onload=()=>ok(DET=window.DETAILS);s.onerror=e=>{detP=null;no(e)};document.head.appendChild(s)}));
+const PRL={T:'Pre-reg',M:'Pre-reg · Minor',C:'Pre-reg · HASMED'};
+const prBadges=pr=>pr?pr.map(([t,n])=>`<span class="pill pre" title="Available for pre-registration (${PRL[t]}, max ${n} seats)">${PRL[t]} (${n})</span>`).join(''):'';
 const detHtml=d=>d?`<div class=mut>${d[0]??'–'} credits · Lecture ${esc(d[1]||'–')} · Tutorial ${esc(d[2]||'–')} · Practical ${esc(d[3]||'–')}</div><p style="white-space:pre-line"><b>Description:</b> ${esc(d[5]||'–')}</p>${d[4]?`<div class=mut>Text and references: ${esc(d[4])}</div>`:''}`:'<span class=mut>No course details available.</span>';
 async function course(c){
   const base=c.key.replace(/-M$/,''),other=c.key.endsWith('-M')?byKey.get(base):byKey.get(c.key+'-M');
-  $('#view').innerHTML=`<p><a class=back href="#">← Back to Spring 2026–27</a></p><h1>${esc(c.code)}: ${esc(c.name)}</h1><div><span class=pill>${esc(c.dept)}</span><span class=pill>${esc(c.type)}</span>${c.tag?`<span class=pill>${esc(c.tag)}</span>`:''}${other?`<a href="#c/${other.key}" class=pill>See ${esc(other.code)}</a>`:''}</div><div class=xg style="margin-top:14px"><div id=det class=card><span class=mut>Loading course details…</span></div><div class=card>${combined(c.offs)}</div></div>${history(c.offs)}`;
+  $('#view').innerHTML=`<p><a class=back href="#">← Back to Spring 2026–27</a></p><h1>${esc(c.code)}: ${esc(c.name)}</h1><div><span class=pill>${esc(c.dept)}</span><span class=pill>${esc(c.type)}</span>${c.tag?`<span class=pill>${esc(c.tag)}</span>`:''}${prBadges(c.pr)}${other?`<a href="#c/${other.key}" class=pill>See ${esc(other.code)}</a>`:''}</div><div class=xg style="margin-top:14px"><div id=det class=card><span class=mut>Loading course details…</span></div><div class=card>${combined(c.offs)}</div></div>${history(c.offs)}`;
   let d;try{d=(await loadDet())[base]}catch{}const el=$('#det');if(el)el.innerHTML=detHtml(d);
 }
 function instructor(i){
@@ -276,8 +280,9 @@ function list(){
   const cmp={code:(a,b)=>a.en.c.code.localeCompare(b.en.c.code),sp:(a,b)=>(b.sp??-1)-(a.sp??-1),mean:(a,b)=>(b.en.c.st?.mean??-1)-(a.en.c.st?.mean??-1),n:(a,b)=>(b.en.c.st?.n??-1)-(a.en.c.st?.n??-1)}[key];
   $('#cnt').textContent=`${n} course${n===1?'':'s'} shown`;
   $('#slots').innerHTML=ORDER.filter(k=>groups[k]).map(k=>{
-    const rows=groups[k].sort(cmp),h=HEAD[k]||[k,'Slot '+k,tt(SLOTS[k]||[])];
-    return`<details class=sec data-s="${k}" style="--th:${/^\d+$/.test(k)?HUES[+k-1]:220}" ${closed.has(k)?'':'open'}><summary><span class=tile>${h[0]}</span><div><b>${h[1]}</b><small>${h[2]}</small></div><span class=n>${rows.length} course${rows.length===1?'':'s'}</span></summary>${rows.map(r=>row(r,inPlan,gi)).join('')}</details>`}).join('')||'<div class="card empty">No courses match these filters. Clear a filter or the search box to see more.</div>';
+    const rows=groups[k].sort(cmp),pre=rows.filter(r=>r.en.c.pr),rest=rows.filter(r=>!r.en.c.pr),h=HEAD[k]||[k,'Slot '+k,tt(SLOTS[k]||[])];
+    const body=pre.length?`<div class="subh pre"><span>Available for pre-registration</span><span>${pre.length} course${pre.length===1?'':'s'}</span></div>${pre.map(r=>row(r,inPlan,gi)).join('')}${rest.length?`<div class=subh><span>Other courses</span><span>${rest.length} course${rest.length===1?'':'s'}</span></div>${rest.map(r=>row(r,inPlan,gi)).join('')}`:''}`:rest.map(r=>row(r,inPlan,gi)).join('');
+    return`<details class=sec data-s="${k}" style="--th:${/^\d+$/.test(k)?HUES[+k-1]:220}" ${closed.has(k)?'':'open'}><summary><span class=tile>${h[0]}</span><div><b>${h[1]}</b><small>${h[2]}</small></div><span class=n>${rows.length} course${rows.length===1?'':'s'}${pre.length?` · ${pre.length} pre-reg`:''}</span></summary>${body}</details>`}).join('')||'<div class="card empty">No courses match these filters. Clear a filter or the search box to see more.</div>';
   if(open.size)fillDet();
 }
 function row({en,sp,bc},inPlan,gi){
@@ -287,7 +292,7 @@ function row({en,sp,bc},inPlan,gi){
   const gq=s?`<span class=mean style="--h:${h}">${f1(s.mean)}<small>/10</small></span>${mini(c.agg)}<div class=mut><b>${sp.toFixed(1)}%</b> got ${[...GS].join(' or ')}${GS.size>1&&GS.has('AA')?`, ${aa.toFixed(1)}% got AA`:''}. ${s.n} students.</div><a href="#c/${c.key}" class=mut>${c.nhist} past semester${c.nhist===1?'':'s'} <span class=cv>▾</span></a>`:`<span class=mut>No grade history yet.</span> <a href="#c/${c.key}" class=mut>Details <span class=cv>▾</span></a>`;
   const added=inPlan.get(c.key)===en.id,op=open.has(c.key+'|'+en.id);
   return`<div class="r${op?' on':''}" data-k="${c.key}" data-e="${esc(en.id)}" title="Show description and grading history"><div class=code><a href="#c/${c.key}">${esc(c.code)}</a></div>
-  <div><a class=nm href="#c/${c.key}" aria-expanded="${op}">${esc(c.name)}</a><div class=mut>${ilinks(en.o)||'Instructor not listed'}</div><div style="margin-top:6px">${badge}${bc?'<span class="pill bad">Clashes with core</span>':''}</div></div>
+  <div><a class=nm href="#c/${c.key}" aria-expanded="${op}">${esc(c.name)}</a><div class=mut>${ilinks(en.o)||'Instructor not listed'}</div><div style="margin-top:6px">${prBadges(c.pr)}${badge}${bc?'<span class="pill bad">Clashes with core</span>':''}</div></div>
   <div>${gq}</div>
   <div class=mut>${[c.tag?esc(c.tag.replace(/\.$/,'')):'',esc(c.type),en.cap?'Cap '+en.cap:''].filter(Boolean).join(', ')}${(en.sec==='X'||en.sec==='L')&&en.t.length?`<div>${tt(en.t)}</div>`:''}</div>
   <div><button class="add${added?' on':''}" data-k="${c.key}" data-e="${esc(en.id)}">${added?'Added':'+ Add'}</button></div></div>${op?xpanel(c):''}`;
@@ -309,11 +314,13 @@ function init(){
   D=window.OFFERINGS;
   if(!D){const e=$('#err');e.classList.remove('hide');e.innerHTML='<b>Could not load the data.</b> The file <code>data/offerings.js</code> was not found. Keep the <code>data</code> folder next to <code>index.html</code>.';return}
   C=D.courses.map((c,i)=>({i,key:c[0],code:c[1].replace(/^([A-Za-z]+)(\d)/,'$1 $2'),name:c[2],dept:D.depts[c[3]],tag:c[4]<0?'':D.tags[c[4]],type:c[5],offs:[]}));
+  const PR=window.PREREG||{};
+  for(const c of C){const b=c.key.replace(/-M$/,''),p=PR[c.key]||PR[b],f=p?(c.key.endsWith('-M')?p.filter(x=>x[0]==='M'):p):null;c.pr=f&&f.length?f:null}
   byKey=new Map(C.map(c=>[c.key,c]));IO=D.instr.map(()=>[]);
   for(const r of D.rows){const c=C[r[0]],o={c,year:r[1],sem:r[2],slot:r[3],ins:r[4],pending:!!r[5],g:r[6],inc:!!r[7],opts:r[8]};c.offs.push(o);for(const x of o.ins)IO[x>>1].push(o)}
   for(const c of C){
     c.offs.sort((a,b)=>(b.year*2+b.sem)-(a.year*2+a.sem));
-    c.hay=(c.code+' '+c.code.replace(/\s/g,'')+' '+c.name+' '+[...new Set(c.offs.flatMap(o=>o.ins.map(x=>D.instr[x>>1])))].join(' ')).toLowerCase();
+    c.hay=(c.code+' '+c.code.replace(/\s/g,'')+' '+c.name+' '+(c.pr?'prereg pre-reg ':'')+[...new Set(c.offs.flatMap(o=>o.ins.map(x=>D.instr[x>>1])))].join(' ')).toLowerCase();
     const gr=c.offs.filter(o=>o.g&&!o.pending&&sum(o.g)),rec=gr.filter(o=>o.year>=2023),use=rec.length?rec:gr;
     c.nhist=gr.length;c.prof=new Set(gr.flatMap(o=>o.ins.filter(x=>!(x&1)).map(x=>x>>1)));
     if(use.length){c.agg=new Array(17).fill(0);for(const o of use)add(c.agg,o.g);c.aggn=sum(c.agg);c.st=st(c.agg)}
