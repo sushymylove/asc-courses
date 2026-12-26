@@ -1,68 +1,144 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IITB Course Grades</title>
+<meta name="robots" content="noindex,nofollow">
+<title>IITB Course Grades and Timetable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<script>
+const THEMES={
+  blue:{n:'Blue',h:222,l:['#2347d9','#0f9d8a'],d:['#8ea7ff','#52d4bc']},
+  teal:{n:'Teal',h:174,l:['#0b7f72','#b45f06'],d:['#4fd1bd','#f2b94b']},
+  violet:{n:'Violet',h:262,l:['#6d3fd6','#0f9d8a'],d:['#b79bff','#52d4bc']},
+  rose:{n:'Rose',h:340,l:['#c2305f','#0f9d8a'],d:['#ff8fb1','#52d4bc']},
+  amber:{n:'Amber',h:34,l:['#b45f06','#0f9d8a'],d:['#f5b247','#52d4bc']},
+  green:{n:'Green',h:145,l:['#1b7f43','#2347d9'],d:['#62d68d','#8ea7ff']}
+};
+const TH=(()=>{try{return JSON.parse(localStorage.getItem('asc.theme'))||{}}catch{return{}}})();
+if(!THEMES[TH.color])TH.color='blue';
+if(TH.mode!=='dark'&&TH.mode!=='light')TH.mode=null;
+const sysDark=matchMedia('(prefers-color-scheme: dark)');
+const themeMode=()=>TH.mode||(sysDark.matches?'dark':'light');
+function applyTheme(anim){
+  const r=document.documentElement,t=THEMES[TH.color],m=themeMode(),v=t[m==='dark'?'d':'l'];
+  if(anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.add('tt');clearTimeout(applyTheme.t);applyTheme.t=setTimeout(()=>r.classList.remove('tt'),350)}
+  r.dataset.mode=m;
+  r.style.setProperty('--ah',t.h);r.style.setProperty('--ac',v[0]);r.style.setProperty('--tl',v[1]);
+  const b=document.getElementById('tm');
+  if(b){const to=m==='dark'?'light':'dark';b.setAttribute('aria-label','Switch to '+to+' mode');b.title='Switch to '+to+' mode'}
+  document.querySelectorAll('#sws button').forEach(s=>{
+    const x=THEMES[s.dataset.c],y=x[m==='dark'?'d':'l'];
+    s.style.setProperty('--sa',y[0]);s.style.setProperty('--sb',m==='dark'?`hsl(${x.h} 7% 15%)`:`hsl(${x.h} 30% 94%)`);
+    s.setAttribute('aria-checked',s.dataset.c===TH.color);
+  });
+}
+applyTheme();
+</script>
 <style>
-:root{--bg:#f3f4f8;--fg:#1c1c24;--mut:#6b6b7a;--card:#fff;--in:#f1f2f6;--line:#dcdde5;--ac:#3b5bdb;--hl:#e8edff}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1117;--fg:#ececf2;--mut:#9396a8;--card:#171a23;--in:#20242f;--line:#2b2f3c;--ac:#8fa8ff;--hl:#222a4a}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif}
-main{max-width:1200px;margin:0 auto;padding:18px}a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}
-h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}.mut{color:var(--mut);font-size:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
-.g{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:12px}.g2{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1fr;gap:12px}
-@media(max-width:800px){.g,.g2{grid-template-columns:1fr 1fr}}
-label.l{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:5px}
-input[type=text],input[type=number],select,summary{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--in);color:var(--fg);font:inherit}
-details.ms{position:relative}summary{cursor:pointer;list-style:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}summary::-webkit-details-marker{display:none}
-.opts{position:absolute;z-index:5;left:0;min-width:100%;max-height:260px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;margin-top:4px;padding:6px;box-shadow:0 6px 20px #0004}
+/* Surfaces take a subtle tint of the theme hue (--ah); --ac and --tl are set per theme by JS. */
+:root{color-scheme:light;--ah:222;--ac:#2347d9;--tl:#0f9d8a;--bad:#d9434e;--bads:#fde7e9;--amb:#f5b83d;
+--bg:hsl(var(--ah) 28% 96%);--panel:hsl(var(--ah) 35% 99.5%);--ink:hsl(var(--ah) 35% 13%);--mut:hsl(var(--ah) 10% 40%);--line:hsl(var(--ah) 20% 88%);--in:hsl(var(--ah) 25% 94%);--hero:hsl(var(--ah) 42% 16%);
+--acs:color-mix(in srgb,var(--ac) 14%,var(--panel));--tls:color-mix(in srgb,var(--tl) 16%,var(--panel));
+--mb:90%;--mf:26%;--ss:70%;--sl:96%;--pn:#fdf0d5;--pnt:#8a5a00}
+[data-mode=dark]{color-scheme:dark;--bg:hsl(var(--ah) 6% 7%);--panel:hsl(var(--ah) 6% 10.5%);--ink:hsl(var(--ah) 10% 93%);--mut:hsl(var(--ah) 6% 65%);--line:hsl(var(--ah) 7% 20%);--in:hsl(var(--ah) 7% 15%);--hero:hsl(var(--ah) 9% 5%);
+--bad:#ff7d86;--bads:#3a1d22;--mb:22%;--mf:80%;--ss:16%;--sl:13%;--pn:#33280f;--pnt:#f2b94b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif}
+a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}
+.top{position:relative;background:var(--hero);color:#fff;padding:34px 18px 34px;border-bottom:5px solid var(--amb)}.top .w{max-width:1200px;margin:0 auto}.top h1{margin:0;font-size:clamp(28px,4.5vw,42px);font-weight:800;letter-spacing:-.025em;line-height:1.1}.top p{margin:10px 0 0;max-width:620px;color:rgba(255,255,255,.74);font-size:16px}
+main{max-width:1200px;margin:0 auto;padding:12px 18px 40px}
+h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:0 0 4px}h2{font-size:18px;font-weight:800;margin:0}.mut{color:var(--mut);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:16px 0}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0}
+.g{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:12px}@media(max-width:800px){.g{grid-template-columns:1fr 1fr}}
+label.l{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:5px}
+input[type=text],input[type=number],select,details.ms>summary{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--in);color:var(--ink);font:inherit}
+input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+details.ms{position:relative}details.ms>summary{cursor:pointer;list-style:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}summary::-webkit-details-marker{display:none}
+.opts{position:absolute;z-index:5;left:0;min-width:100%;max-height:260px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-top:4px;padding:6px;box-shadow:0 8px 24px #0003}
 .opts label{display:flex;gap:6px;padding:4px 6px;white-space:nowrap;cursor:pointer}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{padding:4px 12px;border:1px solid var(--line);border-radius:16px;background:var(--in);color:var(--fg);cursor:pointer;font-size:13px}.chip.on{background:var(--hl);border-color:var(--ac);color:var(--ac)}
-.stats{display:flex;flex-wrap:wrap;gap:36px}.stats b{display:block;font-size:26px}.stats span{font-size:12px;text-transform:uppercase;color:var(--mut)}
-.t{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:8px}table{width:100%;border-collapse:collapse}
-th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);position:sticky;top:0;background:var(--card);z-index:1}
-td.n,th.n{text-align:right;white-space:nowrap}tr.m{cursor:pointer}tr.m:hover{background:var(--hl)}
-.pill{display:inline-block;background:var(--in);border:1px solid var(--line);border-radius:12px;padding:2px 10px;font-size:12px;margin:0 4px 4px 0}
-.bar{display:flex;height:14px;min-width:140px;border-radius:3px;overflow:hidden;background:var(--line)}.bar i{display:block;height:100%}.sb{display:inline-block;width:60px;height:6px;background:var(--line);border-radius:3px;margin-left:8px;vertical-align:middle}.sb i{display:block;height:100%;background:var(--ac);border-radius:3px}
-.lg{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;margin:8px 0}.lg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px}
-.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:10px}.dg b{display:block;font-weight:600}
-.oc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
-.oh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:10px}.oh .who{flex:1;min-width:160px}
-.bar2{display:flex;height:42px;border-radius:8px;overflow:hidden;background:var(--line)}.bar2 i{display:flex;align-items:center;justify-content:center;height:100%;font:600 13px system-ui;font-style:normal;color:#1a1d24;overflow:hidden;border-right:2px solid var(--card)}.bar2 i:last-child{border-right:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer;font-size:13px;font-weight:600}.chip.on{background:var(--ac);border-color:var(--ac);color:var(--panel)}
+.pc{display:inline-flex;gap:8px;align-items:center;padding:5px 8px 5px 12px;border-radius:999px;font-size:13px;font-weight:600;background:var(--tls);color:var(--tl);border:1px solid transparent}.pc.core{background:var(--acs);color:var(--ac)}.pc b{cursor:pointer;opacity:.7;font-size:15px;line-height:1}.pc b:hover{opacity:1}
+.pill{display:inline-block;background:var(--in);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:600;margin:0 4px 4px 0;color:var(--mut)}.pill.new{background:var(--pn);color:var(--pnt)}.pill.same{background:var(--tls);color:var(--tl)}.pill.bad{background:var(--bads);color:var(--bad)}
+button{padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}button:hover{background:var(--in)}button.pri{background:var(--ac);border-color:var(--ac);color:var(--panel)}button.pri:hover{opacity:.9;background:var(--ac)}
+.add{border:1.5px solid var(--ac);color:var(--ac);font-weight:800;padding:7px 14px;white-space:nowrap}.add.on{background:var(--ac);color:var(--panel)}.add.on:hover{background:var(--ac);opacity:.9}
+.ph{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center;margin-bottom:6px}.ph h2 small{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-top:2px}.ph .b{display:flex;gap:8px;flex-wrap:wrap}
+.pr{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:end;margin:12px 0}.pr>div{min-width:190px}.pr input[type=text]{min-width:300px}.pr>.mut{padding-bottom:9px}
+.tg{display:grid;grid-template-columns:52px repeat(5,1fr);margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.dh{padding:8px;text-align:center;font-weight:800;background:var(--in);border-bottom:1px solid var(--line)}.day{border-left:1px solid var(--line)}
+.dc{position:relative;background:repeating-linear-gradient(var(--panel) 0 47px,var(--line) 47px 48px)}.tc{position:relative}.tc span{position:absolute;right:6px;font-size:11px;color:var(--mut);transform:translateY(-50%)}
+.lunch{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,transparent 0 6px,var(--in) 6px 12px);opacity:.9;pointer-events:none}
+.blk{position:absolute;overflow:hidden;font-size:12px;line-height:1.3;padding:4px 7px;border-radius:8px;border-left:4px solid var(--tl);background:var(--tls);color:var(--ink)}.blk.core{border-left-color:var(--ac);background:var(--acs)}.blk.bad{background:var(--bads);border-left-color:var(--bad);outline:1.5px solid var(--bad)}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin:16px 0;overflow:hidden}.sec>summary{cursor:pointer;list-style:none;padding:14px 18px;display:flex;gap:14px;align-items:center;background:hsl(var(--th) var(--ss) var(--sl))}.sec>summary:hover{filter:brightness(.97)}
+.tile{display:grid;place-items:center;min-width:46px;height:46px;border-radius:12px;background:hsl(var(--th) 55% 42%);color:#fff;font-weight:800;font-size:20px}
+.sec>summary b{font-size:17px}.sec>summary small{display:block;color:var(--mut);font-size:13px}.sec>summary span.n{margin-left:auto;color:var(--mut);font-size:13px;font-weight:600}
+.r{display:grid;grid-template-columns:84px minmax(0,2.2fr) minmax(0,1.8fr) minmax(0,1.4fr) 100px;gap:14px;padding:14px 18px;border-top:1px solid var(--line);align-items:start}.r{cursor:pointer}.r:hover{background:var(--in)}.r .nm{font-size:15.5px;font-weight:800;color:var(--ink)}@media(max-width:800px){.r{grid-template-columns:1fr}}
+.r .code a{font-weight:800;font-size:16px;color:var(--ink)}
+.mean{display:inline-flex;align-items:baseline;gap:3px;padding:2px 11px;border-radius:999px;font-weight:800;font-size:18px;background:hsl(var(--h) 55% var(--mb));color:hsl(var(--h) 65% var(--mf))}.mean small{font-weight:600;font-size:12px;opacity:.8}
+.bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--line);margin:8px 0 6px}.bar i{display:block;height:100%;border-right:2px solid var(--panel)}.bar i:last-child{border-right:0}
+.t{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.oc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}.oh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:10px}.oh .who{flex:1;min-width:160px}
+.bar2{display:flex;height:42px;border-radius:10px;overflow:hidden;background:var(--line)}.bar2 i{display:flex;align-items:center;justify-content:center;height:100%;font:800 13px Manrope,system-ui;font-style:normal;color:#1a1d24;overflow:hidden;border-right:2px solid var(--panel)}.bar2 i:last-child{border-right:0}
 .lg2{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px}.lg2 b{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}.lg2 strong{margin-right:4px}
-button{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--in);color:var(--fg);font:inherit;cursor:pointer}.hide{display:none}
-</style></head><body><main>
+html.tt *,html.tt *::before,html.tt *::after{transition:background-color .25s,color .25s,border-color .25s!important}
+.tb{position:absolute;top:14px;right:18px;display:flex;align-items:center;gap:10px;z-index:2}
+.sws{display:flex;gap:8px;padding:8px 11px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22)}
+.sws button,.sws button:hover{width:18px;height:18px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);background:linear-gradient(135deg,var(--sb) 50%,var(--sa) 50%)}
+.sws button:hover{transform:scale(1.15)}.sws button[aria-checked=true]{outline:2px solid #fff;outline-offset:2px}
+.ib{display:grid;place-items:center;width:36px;height:36px;padding:0;color:#fff;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08)}.ib:hover{background:rgba(255,255,255,.18)}
+.tb button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+[data-mode=dark] .moon,[data-mode=light] .sun{display:none}
+@media(max-width:560px){.top{padding-top:68px}.tb{top:14px;right:14px}}
+.back{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font-size:13px;font-weight:600}.back:hover{background:var(--in);text-decoration:none}
+.r.on{background:var(--in)}.cv{display:inline-block;font-size:11px;transition:transform .15s}.r.on .cv{transform:rotate(180deg)}
+.xp{padding:16px 18px 20px;background:var(--bg);border-top:1px solid var(--line)}
+.xt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px;font-size:13px}.xt .sp{flex:1}
+.xg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}@media(max-width:900px){.xg{grid-template-columns:1fr}}
+.xg>.card{margin:0}.xg p{margin:8px 0}
+.hh{margin:22px 0 12px}.og{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:12px}.og .oc{margin:0}
+.hide{display:none}.empty{padding:28px;text-align:center;color:var(--mut)}
+@media(prefers-reduced-motion:no-preference){.add,button,.chip{transition:background .15s,color .15s}}
+</style></head><body><header class="top"><div class="tb"><div class="sws" id="sws" role="radiogroup" aria-label="Color theme"></div><button id="tm" class="ib" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div><div class="w"><h1>Plan your Spring 2026–27</h1><p>Browse courses slot by slot, see how each one has been graded before, and build a clash-free timetable.</p></div></header>
+<main>
 <div id="err" class="card hide"></div>
 <div id="home" class="hide">
-<h1>IITB Course Grades</h1>
-<div class="mut">Autumn and Spring, 2022–23 to 2025–26. Grades for Autumn 2026–27 are not out yet, and Spring 2026–27 will be added once ASC publishes the list.</div>
-<div class="card"><div class="g">
-<div><label class="l">Search</label><input type="text" id="q" placeholder="Course code, name or instructor"></div>
-<div id="f-sem"></div><div id="f-dept"></div><div id="f-slot"></div><div id="f-tag"></div></div>
-<div class="mut" style="margin-top:8px">Click a filter to open it. Leave it on “All” to include everything, or tick specific options. A course matching any ticked option is shown.</div></div>
-<div class="card"><div class="g2">
-<div><label class="l">Grades counted toward “Selected %”</label><div class="chips" id="chips"></div><div class="mut" style="margin-top:8px">Summed across every historical offering of each course.</div></div>
-<div><label class="l">Sort by</label><select id="sort"><option value="sp">Selected % (high → low)</option><option value="spl">Selected % (low → high)</option><option value="code">Course code</option><option value="mean">Mean grade</option><option value="hist">Historical enrollment</option><option value="times">Times offered</option></select></div>
-<div><label class="l">Min. historical enrollment</label><input type="number" id="emin" min="0" value="0"></div>
-<div><label class="l">Max. historical enrollment</label><input type="number" id="emax" min="0" value="0"><div class="mut">0 = no upper limit</div></div>
-<div><label class="l">Min. times offered before</label><input type="number" id="tmin" min="0" value="0"></div></div></div>
-<div class="card"><div class="stats" id="stats"></div></div>
-<div class="card"><h2>Courses</h2><div class="t"><table><thead><tr><th>Code</th><th>Name</th><th>Department</th><th>Slot</th><th>Instructor</th><th>Tag</th><th class="n">Times offered</th><th class="n">Selected %</th></tr></thead><tbody id="rows"></tbody></table></div>
-<p><button id="more" class="hide">Show more</button></p></div>
+
+<div class="card" id="planner">
+ <div class="ph"><h2 id="ptitle">Your timetable</h2><div class="b"><button id="rc">Reset core</button><button id="ce">Clear electives</button><button id="hg">Hide grid</button><button id="cp" class="pri">Copy plan</button></div></div>
+ <div class="pr"><div><label class="l">Department (core courses)</label><select id="pd"></select></div><div><label class="l">Entry year</label><select id="py"></select></div><span class="mut" id="pn"></span></div>
+ <div class="pr"><div><label class="l">Add a course by code or name</label><input type="text" id="qa" list="cl" placeholder="For example CS 317"></div><datalist id="cl"></datalist><button id="qb" class="pri">+ Add</button><span class="mut" id="qm"></span></div>
+ <div class="chips" id="pchips"></div><div id="pgrid"></div>
+</div>
+
+<div class="tool"><div class="g">
+<div><label class="l">Search courses</label><input type="text" id="q" placeholder="Code, title, instructor"></div>
+<div id="f-dept"></div><div id="f-tag"></div>
+<div><label class="l">Sort within slot</label><select id="sort"><option value="sp">Selected % (high → low)</option><option value="mean">Mean grade</option><option value="n">Students (history)</option><option value="code">Course code</option></select></div>
+<div><label class="l">Clashes</label><select id="clash"><option value="core">Hide clashes with my core</option><option value="">Show all courses</option><option value="plan">Hide clashes with my plan</option></select></div></div>
+<div style="margin-top:12px"><label class="l">Grades counted in “Selected %”</label><div class="chips" id="chips"></div></div>
+<div class="lg2" id="lgd" style="margin-top:12px"></div><div class="mut" style="margin-top:10px" id="cnt"></div></div>
+<div id="slots"></div>
 </div>
 <div id="view" class="hide"></div>
 </main>
 <script src="data/offerings.js"></script>
+<script src="data/core.js"></script>
 <script>
-const G=['AA','AB','AP','AU','BB','BC','CC','CD','DD','FF','FR','PP','NP','DX','NA','NU','II']; // chip order
-const O=['AA','AB','BB','BC','CC','CD','DD','FR','AP','FF','AU','II','PP','NP','DX','NU','NA']; // data order
-const PT=[10,9,8,7,6,5,4,0],SN=['','Autumn','Spring'];
+const G=['AA','AB','AP','AU','BB','BC','CC','CD','DD','FF','FR','PP','NP','DX','NA','NU','II'];
+const O=['AA','AB','BB','BC','CC','CD','DD','FR','AP','FF','AU','II','PP','NP','DX','NU','NA'];
+const GC=['#0b7a3e','#34b567','#9ccf4e','#f0d33f','#f4a62a','#ee7b2e','#e0483e','#8e1b3a'],GT=['#fff','#0c2416','#1d2b0b','#2b2400','#2b1a00','#2b1300','#fff','#fff'];
+const HUES=[220,200,180,160,260,280,300,240,170,40,190,250];
+const PT=[10,9,8,7,6,5,4,0],SN=['','Autumn','Spring'],DAYS=['Mon','Tue','Wed','Thu','Fri'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const yl=y=>y+'–'+String(y+1).slice(2);
-const col=k=>`hsl(${130-k*18} 60% 62%)`;
-const f1=x=>x==null?'–':x.toFixed(2);
-let D,C,byKey,IO,DET,shown=50,res=[];
-const S={sem:new Set(),dept:new Set(),slot:new Set(),tag:new Set()},GS=new Set(['AA']);
+const yl=y=>y+'–'+String(y+1).slice(2),col=k=>GC[k],f1=x=>x==null?'–':x.toFixed(2);
+const hm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const SL=(d,s,e)=>d.map(x=>[x,s,e]);
+const SLOTS={'1':SL([0,1,3],570,625),'2':SL([0,1,3],635,690),'3':SL([0,1,3],695,750),'4':SL([1,3],480,565),'5':SL([2,4],480,565),'6':SL([2,4],570,655),'7':SL([2,4],665,750),'8':SL([0,3],840,925),'9':SL([0,3],930,1015),'10':SL([1,4],840,925),'11':SL([1,4],930,1015),'12':SL([0,1,3],1025,1080)};
+const ORDER=[...Array(12)].map((_,i)=>String(i+1)).concat(['X','L','N']);
+const HEAD={X:['X','Slot X','Extra slots (XA, XB, XE, X1–X3); the time is shown on each course'],L:['L','Labs and other timed courses','No lecture slot, so the lab time is shown'],N:['–','No timetable information','Projects, seminars and courses without a slot']};
+let D,C,byKey,IO,DET,detP,EBY=new Map(),ENT=[],plan=[],prof={dept:'CS',year:'2024'},shown=0;
+const S={dept:new Set(),tag:new Set()},GS=new Set(['AA','AB']),closed=new Set();
+const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
 function st(g){
   if(!g)return null;let n=0,s=0;for(let k=0;k<8;k++){n+=g[k];s+=g[k]*PT[k]}
@@ -70,99 +146,216 @@ function st(g){
   const at=i=>{let a=0;for(let k=7;k>=0;k--){a+=g[k];if(i<a)return PT[k]}};
   const h=(n-1)/2;return{n,mean:m,sd:Math.sqrt(v/n),med:(at(Math.floor(h))+at(Math.ceil(h)))/2};
 }
-const add=(a,g)=>{for(let k=0;k<17;k++)a[k]+=g[k]};
-const sum=g=>g.reduce((a,b)=>a+b,0);
+const add=(a,g)=>{for(let k=0;k<17;k++)a[k]+=g[k]},sum=g=>g.reduce((a,b)=>a+b,0);
 const term=o=>`${SN[o.sem]} ${yl(o.year)}`;
 const ilinks=(o,all)=>o.ins.filter(x=>all||!(x&1)).map(x=>`<a href="#i/${x>>1}">${esc(D.instr[x>>1])}</a>${x&1?' <span class=mut>(assisting)</span>':''}`).join(', ');
 function gblock(g){
   const T=g?sum(g):0;if(!T)return'';
-  const seg=O.map((x,k)=>({x,k,v:g[k]})).filter(z=>z.v);
-  const c=z=>z.k<8?col(z.k):`hsl(215 10% ${72-(z.k-8)*3}%)`;
-  return`<div class=bar2>${seg.map(z=>`<i style="width:${100*z.v/T}%;background:${c(z)}" title="${z.x}: ${z.v}">${100*z.v/T>=4?z.x:''}</i>`).join('')}</div><div class=lg2>${seg.map(z=>`<span><b style="background:${c(z)}"></b><strong>${z.x}</strong> ${z.v} (${(100*z.v/T).toFixed(1)}%)</span>`).join('')}</div>`;
+  const seg=O.map((x,k)=>({x,k,v:g[k]})).filter(z=>z.v),c=z=>z.k<8?col(z.k):`hsl(215 10% ${72-(z.k-8)*3}%)`;
+  return`<div class=bar2>${seg.map(z=>`<i style="width:${100*z.v/T}%;background:${c(z)};color:${z.k<8?GT[z.k]:'#1a1d24'}" title="${z.x}: ${z.v}">${100*z.v/T>=4?z.x:''}</i>`).join('')}</div><div class=lg2>${seg.map(z=>`<span><b style="background:${c(z)}"></b><strong>${z.x}</strong> ${z.v} (${(100*z.v/T).toFixed(1)}%)</span>`).join('')}</div>`;
 }
+const mini=g=>{const t=sum(g.slice(0,8));return t?'<div class=bar>'+g.slice(0,8).map((v,k)=>v?`<i style="width:${100*v/t}%;background:${col(k)}" title="${O[k]}: ${v}"></i>`:'').join('')+'</div>':''};
 const statline=s=>s?`n=${s.n} · mean ${f1(s.mean)} · median ${f1(s.med)} · σ ${f1(s.sd)}`:'';
 function ocard(o,wc){
   const s=st(o.g),who=`${wc?`<a href="#c/${o.c.key}"><b>${esc(o.c.code)}</b></a> ${esc(o.c.name)} · `:''}${ilinks(o,1)}`;
   return`<div class=oc><div class=oh><b>${term(o)}</b><span class=mut>Slot ${esc(o.slot)||'–'}</span><span class=who>${who}</span><span class=mut>${o.pending?'':statline(s)}${o.inc?' <span title="Grade counts may be incomplete">*</span>':''}</span></div>${o.pending?'<div class=mut>Grades are not out yet</div>':o.g&&sum(o.g)?gblock(o.g):'<div class=mut>No grade data</div>'}</div>`;
 }
-function offTable(offs,wc){
+function combined(offs){
   const a=new Array(17).fill(0);for(const o of offs)if(o.g)add(a,o.g);const s=st(a);
-  return`<div class=card><b>All offerings combined</b>${s?`<div class=mut>${statline(s)}</div>`:''}${sum(a)?gblock(a):'<div class=mut>No grade data</div>'}</div><h2>Offered ${offs.filter(o=>o.g).length} time(s) previously</h2>${offs.map(o=>ocard(o,wc)).join('')}`;
+  return`<b>All offerings combined</b>${s?`<div class=mut>${statline(s)}</div>`:''}${sum(a)?gblock(a):'<div class=mut>No grade data</div>'}`;
 }
-const loadDet=()=>DET?Promise.resolve(DET):new Promise((ok,no)=>{const s=document.createElement('script');s.src='data/details.js';s.onload=()=>ok(DET=window.DETAILS);s.onerror=no;document.head.appendChild(s)});
-const detHtml=(d,desc)=>d?`<div class=mut>${d[0]??'–'} credits · Lecture ${esc(d[1]||'–')} · Tutorial ${esc(d[2]||'–')} · Practical ${esc(d[3]||'–')}</div>${desc?`<p style="white-space:pre-line"><b>Description:</b> ${esc(d[5])}</p>`:''}${d[4]?`<div class=mut>Text and references: ${esc(d[4])}</div>`:''}`:'<span class=mut>No course details available.</span>';
-
+const history=(offs,wc)=>`<h2 class=hh>Offered ${offs.filter(o=>o.g).length} time(s) previously</h2><div class=og>${offs.map(o=>ocard(o,wc)).join('')}</div>`;
+const offTable=(offs,wc)=>`<div class=card>${combined(offs)}</div>${history(offs,wc)}`;
+const loadDet=()=>DET?Promise.resolve(DET):detP||(detP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='data/details.js';s.onload=()=>ok(DET=window.DETAILS);s.onerror=e=>{detP=null;no(e)};document.head.appendChild(s)}));
+const detHtml=d=>d?`<div class=mut>${d[0]??'–'} credits · Lecture ${esc(d[1]||'–')} · Tutorial ${esc(d[2]||'–')} · Practical ${esc(d[3]||'–')}</div><p style="white-space:pre-line"><b>Description:</b> ${esc(d[5]||'–')}</p>${d[4]?`<div class=mut>Text and references: ${esc(d[4])}</div>`:''}`:'<span class=mut>No course details available.</span>';
 async function course(c){
   const base=c.key.replace(/-M$/,''),other=c.key.endsWith('-M')?byKey.get(base):byKey.get(c.key+'-M');
-  $('#view').innerHTML=`<p><a href="#">← All courses</a></p><h1>${esc(c.code)}: ${esc(c.name)}</h1>
-  <div><span class=pill>${esc(c.dept)}</span><span class=pill>${esc(c.type)}</span>${c.tag?`<span class=pill>${esc(c.tag)}</span>`:''}${other?`<a href="#c/${other.key}" class=pill>See ${esc(other.code)}</a>`:''}</div>
-  <div id=det class=card><span class=mut>Loading course details…</span></div>${offTable(c.offs)}`;
-  let d;try{d=(await loadDet())[base]}catch{}const el=$('#det');if(el)el.innerHTML=detHtml(d,1);
+  $('#view').innerHTML=`<p><a class=back href="#">← Back to Spring 2026–27</a></p><h1>${esc(c.code)}: ${esc(c.name)}</h1><div><span class=pill>${esc(c.dept)}</span><span class=pill>${esc(c.type)}</span>${c.tag?`<span class=pill>${esc(c.tag)}</span>`:''}${other?`<a href="#c/${other.key}" class=pill>See ${esc(other.code)}</a>`:''}</div><div class=xg style="margin-top:14px"><div id=det class=card><span class=mut>Loading course details…</span></div><div class=card>${combined(c.offs)}</div></div>${history(c.offs)}`;
+  let d;try{d=(await loadDet())[base]}catch{}const el=$('#det');if(el)el.innerHTML=detHtml(d);
 }
 function instructor(i){
   const offs=IO[i].slice().sort((a,b)=>a.c.code.localeCompare(b.c.code)||(b.year*2+b.sem)-(a.year*2+a.sem));
-  $('#view').innerHTML=`<p><a href="#">← All courses</a></p><h1>${esc(D.instr[i])}</h1><div class=mut>${new Set(offs.map(o=>o.c.key)).size} courses, ${offs.length} offerings</div>${offTable(offs,1)}`;
+  $('#view').innerHTML=`<p><a class=back href="#">← Back to Spring 2026–27</a></p><h1>${esc(D.instr[i])}</h1><div class=mut>${new Set(offs.map(o=>o.c.key)).size} courses, ${offs.length} offerings</div>${offTable(offs,1)}`;
 }
 
-function list(){
-  const q=$('#q').value.toLowerCase().trim(),emin=+$('#emin').value||0,emax=+$('#emax').value||1e9,tmin=+$('#tmin').value||0;
-  const gi=[...GS].map(x=>O.indexOf(x)),out=[];
-  for(const c of C){
-    const offs=S.sem.size?c.offs.filter(o=>S.sem.has(String(o.sem))):c.offs;
-    if(!offs.length||(S.dept.size&&!S.dept.has(c.dept))||(S.tag.size&&!S.tag.has(c.tag||'(none)'))||(q&&!c.hay.includes(q)))continue;
-    if(S.slot.size&&!offs[0].slot.split('/').some(s=>S.slot.has(s)))continue;
-    const a=new Array(17).fill(0);let times=0;for(const o of offs)if(o.g){add(a,o.g);times++}
-    const hist=sum(a);
-    if(times<tmin||hist<emin||hist>emax||(emin&&!hist))continue;
-    const sp=hist?100*gi.reduce((t,k)=>t+a[k],0)/hist:null,s=st(a);
-    out.push({c,L:offs[0],times,hist,sp,mean:s&&s.mean});
+// ---- timetable data ----
+const clash=(a,b)=>a.some(x=>b.some(y=>x[0]===y[0]&&x[1]<y[2]&&y[1]<x[2]));
+function mergeT(t){const o=[];for(const x of t.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1])){const p=o[o.length-1];p&&p[0]===x[0]&&x[1]-p[2]<=10?p[2]=Math.max(p[2],x[2]):o.push(x.slice())}return o}
+function tt(t){const g=new Map();for(const [d,s,e] of t){const k=hm(s)+'–'+hm(e);g.set(k,(g.get(k)||[]).concat(DAYS[d]))}return[...g].map(([k,ds])=>[...new Set(ds)].join(', ')+' '+k).join('; ')}
+const secOf=sl=>/^\d+$/.test(sl)?sl:/^X/i.test(sl)?'X':'L';
+function mkEntries(c,o){
+  const out=[],lec=new Map(),labs=new Map();
+  if(o.opts){
+    for(const [sl,cap,t] of o.opts){
+      if(sl&&sl!=='L'){const e=lec.get(sl)||{slot:sl,cap:0,t:SLOTS[sl]||t};e.cap+=cap;lec.set(sl,e)}
+      else if(t.length){const k=t.map(x=>x.join('-')).join(';'),e=labs.get(k)||{slot:'Lab',cap:0,t,id:'L'+k};e.cap+=cap;labs.set(k,e)}
+    }
+  }else for(const sl of o.slot.split('/').filter(Boolean))lec.set(sl,{slot:sl,cap:0,t:SLOTS[sl]||[]});
+  for(const e of lec.values())out.push({...e,id:e.slot,sec:secOf(e.slot)});
+  if(!out.length)for(const e of labs.values())out.push({...e,sec:'L'});
+  if(!out.length)out.push({slot:'',cap:0,t:[],id:'',sec:'N'});
+  return out.map(e=>({...e,t:mergeT(e.t),c,o}));
+}
+const slotTag=e=>e.slot==='Lab'?'Lab':e.slot?'S'+e.slot:'no slot';
+
+// ---- plan ----
+const pitems=()=>plan.map(p=>{const es=EBY.get(p.key),e=es&&(es.find(x=>x.id===p.eid)||es[0]);return e&&{...p,e,c:e.c}}).filter(Boolean);
+const save=()=>{ls.set('asc.plan',plan);ls.set('asc.prof',prof)};
+function addPlan(key,eid,core){const it={key,eid,core:!!core},i=plan.findIndex(p=>p.key===key);i<0?plan.push(it):plan[i]=it}
+const coreList=()=>((window.CORE||{})[prof.dept]||{})[prof.year]||[],coreSig=()=>prof.dept+prof.year+JSON.stringify(coreList());
+function applyCore(){
+  plan=plan.filter(p=>!p.core);let note='';
+  if(prof.dept&&prof.year){
+    const l=coreList(),miss=[];let n=0;
+    for(const raw of l){
+      const[code,sl]=raw.split('@'),w=code.match(/^([A-Za-z]+)\s*(\d)xx$/i);
+      const keys=w?[...EBY.keys()].filter(k=>new RegExp('^'+w[1].toUpperCase()+w[2]+'\\d\\d$').test(k)):[code.replace(/\s+/g,'').toUpperCase()];
+      if(!keys.length)miss.push(code);
+      for(const key of keys){const es=EBY.get(key);if(!es){miss.push(code);continue}addPlan(key,((sl&&es.find(x=>x.id===sl))||es[0]).id,true);n++}
+    }
+    note=!l.length?'No core courses saved for this profile yet. Add them in data/core.js.':`${n} core course(s) added.${miss.length?' Not offered this semester: '+miss.join(', ')+'.':''}`;
   }
-  const k=$('#sort').value,cmp={code:(a,b)=>a.c.code.localeCompare(b.c.code),spl:(a,b)=>(a.sp??1e9)-(b.sp??1e9)}[k]||((a,b)=>(b[k==='sp'?'sp':k]??-1)-(a[k==='sp'?'sp':k]??-1));
-  out.sort(cmp);res=out;shown=50;draw();
+  $('#pn').textContent=note;ls.set('asc.coresig',coreSig());
 }
-function draw(){
-  const withData=res.filter(r=>r.hist).length;
-  $('#stats').innerHTML=`<div><b>${res.length}</b><span>Courses matching</span></div><div><b>${new Set(res.map(r=>r.c.dept)).size}</b><span>Departments</span></div><div><b>${withData}</b><span>With grading data</span></div><div><b>${[...GS].join(', ')||'None'}</b><span>Selected grades</span></div>`;
-  $('#rows').innerHTML=res.slice(0,shown).map((r,i)=>`<tr class=m data-i="${i}"><td><b>${esc(r.c.code)}</b></td><td>${esc(r.c.name)}</td><td><span class=pill>${esc(r.c.dept)}</span></td><td>${esc(r.L.slot)}</td><td>${ilinks(r.L)}</td><td>${r.c.tag?`<span class=pill>${esc(r.c.tag)}</span>`:''}</td><td class=n>${r.times}×</td><td class=n><b>${r.sp==null?'–':r.sp.toFixed(1)+'%'}</b>${r.sp==null?'':`<span class=sb><i style="width:${r.sp}%"></i></span>`}</td></tr><tr class="hide"><td colspan=8></td></tr>`).join('');
-  $('#more').classList.toggle('hide',shown>=res.length);
+function renderPlan(){
+  const its=pitems(),core=its.filter(i=>i.core),el=its.filter(i=>!i.core),ms=el.map(i=>i.c.st&&i.c.st.mean).filter(x=>x!=null);
+  $('#ptitle').innerHTML=`Your timetable<small>${core.length} core and ${el.length} elective${el.length===1?'':'s'}${ms.length?`. Average grade of electives: ${f1(ms.reduce((a,b)=>a+b,0)/ms.length)}`:''}</small>`;
+  $('#pchips').innerHTML=its.map(i=>`<span class="pc${i.core?' core':''}">${esc(i.c.code)} (${slotTag(i.e)}) <b data-rm="${i.key}" title="Remove">×</b></span>`).join('')||'<span class=mut>Nothing added yet. Use “+ Add” on any course below.</span>';
+  const H=0.8,cols=DAYS.map((d,di)=>{
+    const bl=[];for(const it of its)for(const[dd,s,e] of it.e.t)if(dd===di)bl.push({it,s,e});
+    bl.sort((a,b)=>a.s-b.s);const lanes=[];for(const b of bl){let l=lanes.findIndex(x=>x<=b.s);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=b.e;b.l=l}
+    const n=Math.max(1,lanes.length);
+    return`<div class=day><div class=dh>${d}</div><div class=dc style="height:${600*H}px"><div class=lunch style="top:${270*H}px;height:${90*H}px" title="Lunch break"></div>${bl.map(b=>`<div class="blk${b.it.core?' core':''}${bl.some(o=>o!==b&&o.s<b.e&&b.s<o.e)?' bad':''}" style="top:${(b.s-480)*H}px;height:${(b.e-b.s)*H-2}px;left:${b.l*100/n}%;width:${100/n}%" title="${esc(b.it.c.name)}"><b>${esc(b.it.c.code)}</b> ${esc(b.it.c.name)}</div>`).join('')}</div></div>`}).join('');
+  const hrs=[...Array(11)].map((_,i)=>`<span style="top:${i*48}px">${String(8+i).padStart(2,'0')}:00</span>`).join('');
+  $('#pgrid').innerHTML=`<div class=tg><div><div class=dh>Time</div><div class=tc style="height:${600*H}px">${hrs}</div></div>${cols}</div>`;
+  const noT=its.filter(i=>!i.e.t.length);if(noT.length)$('#pgrid').innerHTML+=`<div class=mut style="margin-top:8px">No timetable info for: ${noT.map(i=>esc(i.c.code)).join(', ')}</div>`;
 }
-async function expand(tr){
-  const next=tr.nextElementSibling,r=res[+tr.dataset.i];next.classList.toggle('hide');
-  if(next.firstChild.innerHTML||next.classList.contains('hide'))return;
-  const L=r.L;next.firstChild.innerHTML=`<div class=dg><div><span class=mut>Department</span><b>${esc(r.c.dept)}</b></div><div><span class=mut>Slot</span><b>${esc(L.slot)||'–'}</b></div><div><span class=mut>Current instructor(s)</span><b>${ilinks(L)}</b></div><div><span class=mut>Historical students</span><b>${r.hist}</b></div></div><div class=det>Loading…</div><h2 style="margin-top:14px">Offered ${r.c.offs.filter(o=>o.g).length} time(s) previously</h2>${r.c.offs.map(o=>ocard(o)).join('')}<p><a href="#c/${r.c.key}">Open full grade history →</a></p>`;
-  let d;try{d=(await loadDet())[r.c.key.replace(/-M$/,'')]}catch{}next.querySelector('.det').innerHTML=detHtml(d,1);
+const refresh=()=>{save();renderPlan();list()};
+
+// ---- inline course panel ----
+const open=new Set();
+function xpanel(c){
+  const base=c.key.replace(/-M$/,''),other=c.key.endsWith('-M')?byKey.get(base):byKey.get(c.key+'-M');
+  return`<div class=xp data-x="${esc(c.key)}"><div class=xt>${other?`<a href="#c/${other.key}" class=pill>See ${esc(other.code)}</a>`:''}<span class=sp></span><a href="#c/${c.key}" class=mut>Open on its own page</a></div><div class=xg><div class="card xd" data-d="${esc(base)}"${DET?' data-ok=1':''}>${DET?detHtml(DET[base]):'<span class=mut>Loading course details…</span>'}</div><div class=card>${combined(c.offs)}</div></div>${history(c.offs)}</div>`;
+}
+async function fillDet(){
+  const els=[...document.querySelectorAll('.xd:not([data-ok])')];if(!els.length)return;
+  try{await loadDet()}catch{}
+  for(const e of els){e.dataset.ok=1;e.innerHTML=detHtml(DET&&DET[e.dataset.d])}
+}
+function toggleX(rw){
+  const k=rw.dataset.k+'|'+rw.dataset.e,nx=rw.nextElementSibling,nm=rw.querySelector('.nm');
+  if(open.has(k)){open.delete(k);if(nx&&nx.classList.contains('xp'))nx.remove();rw.classList.remove('on');nm&&nm.setAttribute('aria-expanded','false')}
+  else{open.add(k);rw.insertAdjacentHTML('afterend',xpanel(byKey.get(rw.dataset.k)));rw.classList.add('on');nm&&nm.setAttribute('aria-expanded','true');fillDet()}
+}
+
+// ---- theme controls ----
+const saveTheme=()=>ls.set('asc.theme',TH);
+function initTheme(){
+  $('#sws').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button type=button role=radio data-c="${k}" title="${t.n}" aria-label="${t.n}"></button>`).join('');
+  $('#sws').onclick=e=>{const b=e.target.closest('button');if(!b)return;TH.color=b.dataset.c;saveTheme();applyTheme(true)};
+  $('#tm').onclick=()=>{TH.mode=themeMode()==='dark'?'light':'dark';saveTheme();applyTheme(true)};
+  sysDark.addEventListener('change',()=>{if(!TH.mode)applyTheme(true)});
+  applyTheme();
+}
+
+// ---- list ----
+function list(){
+  const q=$('#q').value.toLowerCase().trim(),gi=[...GS].map(x=>O.indexOf(x)),cm=$('#clash').value,its=pitems();
+  const inPlan=new Map(its.map(i=>[i.key,i.e.id])),coreX=its.filter(i=>i.core),planX=its;
+  const bad=(en,X)=>en.t.length&&X.some(x=>x.key!==en.c.key&&clash(en.t,x.e.t));
+  const key=$('#sort').value,groups={};let n=0;
+  for(const en of ENT){
+    const c=en.c;
+    if((S.dept.size&&!S.dept.has(c.dept))||(S.tag.size&&!S.tag.has(c.tag||'(none)'))||(q&&!c.hay.includes(q)))continue;
+    const bc=bad(en,coreX);
+    if((cm==='core'&&bc)||(cm==='plan'&&bad(en,planX)))continue;
+    const sp=c.agg?100*gi.reduce((t,k)=>t+c.agg[k],0)/c.aggn:null;
+    (groups[en.sec]=groups[en.sec]||[]).push({en,sp,bc});n++;
+  }
+  const cmp={code:(a,b)=>a.en.c.code.localeCompare(b.en.c.code),sp:(a,b)=>(b.sp??-1)-(a.sp??-1),mean:(a,b)=>(b.en.c.st?.mean??-1)-(a.en.c.st?.mean??-1),n:(a,b)=>(b.en.c.st?.n??-1)-(a.en.c.st?.n??-1)}[key];
+  $('#cnt').textContent=`${n} course${n===1?'':'s'} shown`;
+  $('#slots').innerHTML=ORDER.filter(k=>groups[k]).map(k=>{
+    const rows=groups[k].sort(cmp),h=HEAD[k]||[k,'Slot '+k,tt(SLOTS[k]||[])];
+    return`<details class=sec data-s="${k}" style="--th:${/^\d+$/.test(k)?HUES[+k-1]:220}" ${closed.has(k)?'':'open'}><summary><span class=tile>${h[0]}</span><div><b>${h[1]}</b><small>${h[2]}</small></div><span class=n>${rows.length} course${rows.length===1?'':'s'}</span></summary>${rows.map(r=>row(r,inPlan,gi)).join('')}</details>`}).join('')||'<div class="card empty">No courses match these filters. Clear a filter or the search box to see more.</div>';
+  if(open.size)fillDet();
+}
+function row({en,sp,bc},inPlan,gi){
+  const c=en.c,s=c.st,aa=c.agg?100*c.agg[0]/c.aggn:0,cur=en.o.ins.filter(x=>!(x&1)).map(x=>x>>1);
+  const badge=!c.nhist?'':cur.some(x=>c.prof.has(x))?'<span class="pill same">Same prof as before</span>':'<span class="pill new">New prof</span>';
+  const h=s?Math.round(Math.max(0,Math.min(1,(s.mean-6)/2.5))*125):0;
+  const gq=s?`<span class=mean style="--h:${h}">${f1(s.mean)}<small>/10</small></span>${mini(c.agg)}<div class=mut><b>${sp.toFixed(1)}%</b> got ${[...GS].join(' or ')}${GS.size>1&&GS.has('AA')?`, ${aa.toFixed(1)}% got AA`:''}. ${s.n} students.</div><a href="#c/${c.key}" class=mut>${c.nhist} past semester${c.nhist===1?'':'s'} <span class=cv>▾</span></a>`:`<span class=mut>No grade history yet.</span> <a href="#c/${c.key}" class=mut>Details <span class=cv>▾</span></a>`;
+  const added=inPlan.get(c.key)===en.id,op=open.has(c.key+'|'+en.id);
+  return`<div class="r${op?' on':''}" data-k="${c.key}" data-e="${esc(en.id)}" title="Show description and grading history"><div class=code><a href="#c/${c.key}">${esc(c.code)}</a></div>
+  <div><a class=nm href="#c/${c.key}" aria-expanded="${op}">${esc(c.name)}</a><div class=mut>${ilinks(en.o)||'Instructor not listed'}</div><div style="margin-top:6px">${badge}${bc?'<span class="pill bad">Clashes with core</span>':''}</div></div>
+  <div>${gq}</div>
+  <div class=mut>${[c.tag?esc(c.tag.replace(/\.$/,'')):'',esc(c.type),en.cap?'Cap '+en.cap:''].filter(Boolean).join(', ')}${(en.sec==='X'||en.sec==='L')&&en.t.length?`<div>${tt(en.t)}</div>`:''}</div>
+  <div><button class="add${added?' on':''}" data-k="${c.key}" data-e="${esc(en.id)}">${added?'Added':'+ Add'}</button></div></div>${op?xpanel(c):''}`;
 }
 function msel(id,label,items){
-  const el=$('#f-'+id);el.innerHTML=`<label class=l>${label}</label><details class=ms><summary>All</summary><div class=opts>${items.map(([v,t])=>`<label><input type=checkbox value="${esc(v)}"> ${esc(t)}</label>`).join('')}</div></details>`;
+  const el=$('#f-'+id);el.innerHTML=`<label class=l>${label}</label><details class=ms><summary>All</summary><div class=opts>${items.map(v=>`<label><input type=checkbox value="${esc(v)}"> ${esc(v)}</label>`).join('')}</div></details>`;
   el.onchange=e=>{const v=e.target.value;e.target.checked?S[id].add(v):S[id].delete(v);const a=[...S[id]];el.querySelector('summary').textContent=!a.length?'All':a.length<3?a.join(', '):a.length+' selected';list()};
 }
+let homeY=0,wasHome=true;
 function route(){
-  const [t,...r]=location.hash.slice(1).split('/'),arg=decodeURIComponent(r.join('/'));
+  const[t,...r]=location.hash.slice(1).split('/'),arg=decodeURIComponent(r.join('/'));
   const home=!(t==='c'&&byKey.has(arg))&&!(t==='i'&&D.instr[+arg]!==undefined);
+  if(wasHome&&!home)homeY=window.scrollY;
   $('#home').classList.toggle('hide',!home);$('#view').classList.toggle('hide',home);
   if(!home)t==='c'?course(byKey.get(arg)):instructor(+arg);
-  window.scrollTo(0,0);
+  window.scrollTo(0,home&&!wasHome?homeY:0);wasHome=home;
 }
 function init(){
   D=window.OFFERINGS;
-  if(!D){const e=$('#err');e.classList.remove('hide');e.innerHTML='<b>Could not load the data.</b> The file <code>data/offerings.js</code> was not found. Keep the <code>data</code> folder next to <code>index.html</code>, and make sure it holds <code>offerings.js</code> and <code>details.js</code>.';return}
+  if(!D){const e=$('#err');e.classList.remove('hide');e.innerHTML='<b>Could not load the data.</b> The file <code>data/offerings.js</code> was not found. Keep the <code>data</code> folder next to <code>index.html</code>.';return}
   C=D.courses.map((c,i)=>({i,key:c[0],code:c[1].replace(/^([A-Za-z]+)(\d)/,'$1 $2'),name:c[2],dept:D.depts[c[3]],tag:c[4]<0?'':D.tags[c[4]],type:c[5],offs:[]}));
-  byKey=new Map(C.map(c=>[c.key,c]));IO=D.instr.map(()=>[]);const slots=new Set();
-  for(const r of D.rows){const c=C[r[0]],o={c,year:r[1],sem:r[2],slot:r[3],ins:r[4],pending:!!r[5],g:r[6],inc:!!r[7]};c.offs.push(o);for(const x of o.ins)IO[x>>1].push(o);o.slot.split('/').forEach(s=>s&&slots.add(s))}
+  byKey=new Map(C.map(c=>[c.key,c]));IO=D.instr.map(()=>[]);
+  for(const r of D.rows){const c=C[r[0]],o={c,year:r[1],sem:r[2],slot:r[3],ins:r[4],pending:!!r[5],g:r[6],inc:!!r[7],opts:r[8]};c.offs.push(o);for(const x of o.ins)IO[x>>1].push(o)}
   for(const c of C){
     c.offs.sort((a,b)=>(b.year*2+b.sem)-(a.year*2+a.sem));
     c.hay=(c.code+' '+c.code.replace(/\s/g,'')+' '+c.name+' '+[...new Set(c.offs.flatMap(o=>o.ins.map(x=>D.instr[x>>1])))].join(' ')).toLowerCase();
+    const gr=c.offs.filter(o=>o.g&&!o.pending&&sum(o.g)),rec=gr.filter(o=>o.year>=2023),use=rec.length?rec:gr;
+    c.nhist=gr.length;c.prof=new Set(gr.flatMap(o=>o.ins.filter(x=>!(x&1)).map(x=>x>>1)));
+    if(use.length){c.agg=new Array(17).fill(0);for(const o of use)add(c.agg,o.g);c.aggn=sum(c.agg);c.st=st(c.agg)}
+    const cur=c.offs.find(o=>o.year===2026&&o.sem===2);
+    if(cur){const es=mkEntries(c,cur);EBY.set(c.key,es);ENT.push(...es)}
   }
-  const srt=a=>[...a].sort((x,y)=>x.localeCompare(y,undefined,{numeric:true})).map(x=>[x,x]);
-  msel('sem','Semester',[['1','Autumn'],['2','Spring']]);msel('dept','Department',srt(D.depts));
-  msel('slot','Slot',srt(slots));msel('tag','Tag',[['(none)','(none)'],...srt(D.tags)]);
+  const dl=[...new Set(ENT.map(e=>e.c))].sort((a,b)=>a.code.localeCompare(b.code));
+  $('#cl').innerHTML=dl.map(c=>`<option value="${esc(c.code+' — '+c.name)}">`).join('');
+  msel('dept','Department',[...new Set(dl.map(c=>c.dept))].sort());msel('tag','Tag',['(none)',...[...new Set(dl.map(c=>c.tag).filter(Boolean))].sort()]);
   $('#chips').innerHTML=G.map(x=>`<span class="chip${GS.has(x)?' on':''}">${x}</span>`).join('');
+  $('#lgd').innerHTML=O.slice(0,8).map((x,k)=>`<span><b style="background:${GC[k]}"></b><strong>${x}</strong></span>`).join('')+'<span class=mut>Colors in the grade bars</span>';
   $('#chips').onclick=e=>{const x=e.target.textContent;if(!e.target.classList.contains('chip'))return;GS.has(x)?GS.delete(x):GS.add(x);e.target.classList.toggle('on');list()};
-  for(const id of ['q','sort','emin','emax','tmin'])$('#'+id).addEventListener('input',list);
-  $('#more').onclick=()=>{shown+=100;draw()};
-  $('#rows').onclick=e=>{const tr=e.target.closest('tr.m');if(tr&&!e.target.closest('a'))expand(tr)};
+  for(const id of['q','sort','clash'])$('#'+id).addEventListener('input',list);
+  // profile
+  const cd=window.CORE_DEPTS||{};
+  $('#pd').innerHTML='<option value="">Choose department</option>'+Object.entries(cd).sort((a,b)=>a[1].localeCompare(b[1])).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+  $('#py').innerHTML='<option value="">Entry year</option>'+[2025,2024,2023,2022].map(y=>`<option value="${y}">Entrant ${y} (Sem ${(2026-y)*2+2})</option>`).join('');
+  plan=ls.get('asc.plan')||[];{const sp=ls.get('asc.prof');if(sp&&sp.dept)prof=sp}$('#pd').value=prof.dept;$('#py').value=prof.year;
+  const pch=()=>{prof={dept:$('#pd').value,year:$('#py').value};applyCore();refresh()};
+  $('#pd').onchange=$('#py').onchange=pch;
+  $('#rc').onclick=pch;$('#ce').onclick=()=>{plan=plan.filter(p=>p.core);refresh()};
+  $('#hg').onclick=e=>{const g=$('#pgrid');g.classList.toggle('hide');e.target.textContent=g.classList.contains('hide')?'Show grid':'Hide grid'};
+  $('#cp').onclick=async()=>{const t=pitems().map(i=>`${i.c.code} ${i.c.name} (${slotTag(i.e)}${i.e.t.length?', '+tt(i.e.t):''})${i.core?' [core]':''}`).join('\n');try{await navigator.clipboard.writeText(t);$('#cp').textContent='Copied!'}catch{prompt('Copy your plan:',t)}setTimeout(()=>$('#cp').textContent='Copy plan',1500)};
+  $('#pchips').onclick=e=>{const k=e.target.dataset.rm;if(k){plan=plan.filter(p=>p.key!==k);refresh()}};
+  $('#qb').onclick=()=>{
+    const v=$('#qa').value.trim().toLowerCase(),c=dl.find(c=>(c.code+' — '+c.name).toLowerCase()===v)||dl.find(c=>c.code.toLowerCase()===v||c.key.toLowerCase()===v.replace(/\s+/g,''));
+    if(!c){$('#qm').textContent='Course not found in Spring 2026–27.';return}
+    const es=EBY.get(c.key);addPlan(c.key,es[0].id,false);$('#qa').value='';
+    $('#qm').textContent=es.length>1?`${c.code} has several slots (${es.map(slotTag).join(', ')}). Added ${slotTag(es[0])}; pick another with + Add below.`:'';refresh();
+  };
+  $('#slots').onclick=e=>{
+    const rw=e.target.closest('.r'),a=e.target.closest('a');
+    if(rw&&a&&/^#c\//.test(a.getAttribute('href'))&&e.button===0&&!(e.metaKey||e.ctrlKey||e.shiftKey)){e.preventDefault();toggleX(rw);return}
+    if(rw&&!e.target.closest('a,button')){toggleX(rw);return}
+    const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;
+    if(plan.some(p=>p.key===k&&p.eid===b.dataset.e&&!p.core))plan=plan.filter(p=>p.key!==k);else addPlan(k,b.dataset.e,plan.some(p=>p.key===k&&p.core));refresh();
+  };
+  $('#slots').addEventListener('toggle',e=>{const s=e.target.dataset.s;if(s)e.target.open?closed.delete(s):closed.add(s)},true);
   addEventListener('click',e=>{if(!e.target.closest('details.ms'))document.querySelectorAll('details.ms').forEach(d=>d.open=false)});
-  addEventListener('hashchange',route);list();route();
+  addEventListener('hashchange',route);
+  if(prof.dept&&prof.year&&(!plan.length||ls.get('asc.coresig')!==coreSig()))applyCore();
+  renderPlan();list();route();
 }
-init();
+initTheme();init();
 </script></body></html>
